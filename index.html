@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fruit of the Spirit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e4f0d8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2418" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fruit of the Spirit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="A relaxed fruit-matching game. Light up each letter of the fruit of the Spirit and unlock a Bible verse for every level.">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e4f0d8; --bg2:#d2e6c1; --ink:#173b27; --muted:#4c6955; --card:#fbf8ea; --slot:#edf0d8;
+  --line:#b9d1a8; --leaf:#2f7d46; --leafTile:#9ad083; --accent:#d96a10; --gold:#f2c230; --goldInk:#3f2d00;
+  --shade:rgba(23,59,39,.2); --veil:rgba(16,40,26,.55);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f2418; --bg2:#17331f; --ink:#e8f2dc; --muted:#a3bba6; --card:#1b3a26; --slot:#214530;
+    --line:#2f5a3b; --leaf:#7fd08f; --leafTile:#3f8a4f; --accent:#ffa04a; --gold:#f2c230; --goldInk:#3f2d00;
+    --shade:rgba(0,0,0,.45); --veil:rgba(0,0,0,.65);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f2418; --bg2:#17331f; --ink:#e8f2dc; --muted:#a3bba6; --card:#1b3a26; --slot:#214530;
+  --line:#2f5a3b; --leaf:#7fd08f; --leafTile:#3f8a4f; --accent:#ffa04a; --gold:#f2c230; --goldInk:#3f2d00;
+  --shade:rgba(0,0,0,.45); --veil:rgba(0,0,0,.65);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%; margin:0; background:var(--bg); color:var(--ink);
+  font-family:'Baloo 2','Trebuchet MS','Segoe UI',system-ui,sans-serif; font-weight:500; font-size:17px; line-height:1.35;
+  -webkit-tap-highlight-color:transparent; overscroll-behavior:none}
+[hidden]{display:none !important}
+button{font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0}
+button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+#app{height:100%; max-width:480px; margin:0 auto; position:relative}
+.screen{height:100%; display:flex; flex-direction:column}
+
+/* Home */
+#home{overflow-y:auto; padding:18px 16px 28px}
+.topline{display:flex; justify-content:flex-end; align-items:center; gap:8px; min-height:44px}
+.iconbtn{width:44px; height:44px; border-radius:50%; background:var(--bg2); font-size:1.2rem; display:grid; place-items:center}
+h1{font-weight:800; font-size:2.7rem; line-height:.95; letter-spacing:-.01em; margin:6px 0 8px}
+.lede{color:var(--muted); margin:0 0 18px; max-width:30ch}
+.levels{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.lv{width:100%; display:flex; align-items:center; gap:12px; text-align:left; background:var(--card); border-radius:18px; padding:10px 14px 10px 10px; min-height:64px; box-shadow:0 2px 0 var(--line)}
+.lv .ic{width:46px; height:46px; border-radius:50%; background:var(--slot); display:grid; place-items:center; font-size:1.6rem; flex:none}
+.lv .nm{font-weight:700; font-size:1.25rem; line-height:1.1}
+.lv .st{display:block; font-size:.9rem; color:var(--muted); font-weight:500}
+.lv .grow{flex:1; min-width:0}
+.lv.done .ic{background:var(--gold)}
+.lv:disabled{opacity:.5; cursor:default; box-shadow:none}
+.row{display:flex; gap:8px; align-items:stretch}
+.row .lv{flex:1}
+.cardbtn{flex:none; padding:0 14px; border-radius:18px; background:var(--bg2); font-weight:700; font-size:.95rem; min-height:64px}
+.homefoot{margin-top:20px; display:grid; gap:10px; justify-items:start}
+.fine{color:var(--muted); font-size:.85rem; margin:0}
+.textbtn{color:var(--muted); text-decoration:underline; font-size:.95rem; min-height:44px}
+
+/* Buttons */
+.btn{display:block; width:100%; min-height:52px; border-radius:16px; background:var(--leaf); color:#fff; font-weight:700; font-size:1.15rem; padding:8px 16px}
+:root[data-theme="dark"] .btn{color:#0f2418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn{color:#0f2418} }
+.btn.quiet{background:var(--bg2); color:var(--ink)}
+.btn.harvest{background:var(--gold); color:var(--goldInk)}
+
+/* Game */
+#game{padding:8px 12px 12px}
+.bar{display:flex; align-items:center; gap:8px; min-height:48px}
+.bar .ttl{flex:1; text-align:center; font-weight:700; font-size:1.2rem}
+.prog{display:flex; justify-content:center; gap:10px; margin:2px 0 6px; font-weight:800; letter-spacing:.14em; font-size:.95rem}
+.prog span{color:var(--muted); opacity:.55}
+.prog span.done{color:var(--leaf); opacity:1}
+.prog span.now{color:var(--ink); opacity:1; border-bottom:3px solid var(--gold)}
+.word{display:flex; justify-content:center; gap:6px; margin:4px 0 6px}
+.chip{flex:1; max-width:66px; min-width:0; border-radius:14px; background:var(--card); border:2px solid var(--line); padding:4px 2px 5px; text-align:center; transition:background .25s, border-color .25s, transform .2s}
+.chip .ch{display:block; font-weight:800; font-size:1.7rem; line-height:1}
+.chip .mini{display:block; font-size:.82rem; line-height:1.1; color:var(--muted); white-space:nowrap}
+.chip.focus{border-color:var(--ink)}
+.chip.done{background:var(--gold); border-color:var(--gold); color:var(--goldInk)}
+.chip.done .mini{color:var(--goldInk)}
+.chip.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.22) rotate(-4deg)}70%{transform:scale(.96)}}
+.hint{text-align:center; min-height:1.5em; font-size:1rem; margin:0 0 8px; color:var(--ink)}
+.boardwrap{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; position:relative}
+#board{position:relative; background:var(--card); border-radius:20px; box-shadow:0 0 0 3px var(--line), 0 10px 24px var(--shade); overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none}
+.slot{position:absolute; width:var(--cs); height:var(--cs); padding:3px}
+.slot::before{content:""; display:block; width:100%; height:100%; border-radius:26%; background:var(--slot); transition:background .25s}
+.slot.leaf::before{background:var(--leafTile); box-shadow:inset 0 0 0 2px var(--leaf)}
+.slot.leaf::after{content:"🍃"; position:absolute; left:4px; top:1px; font-size:.36em}
+.tile{position:absolute; left:0; top:0; width:var(--cs); height:var(--cs); transition:transform .28s cubic-bezier(.3,.9,.4,1.15); will-change:transform}
+.tile .in{position:relative; width:100%; height:100%; display:grid; place-items:center; transition:transform .16s, opacity .16s}
+.tile .disc{position:absolute; inset:13%; border-radius:50%; background:var(--fc); opacity:.2; transition:opacity .15s}
+.tile .em{position:relative; line-height:1; font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile.sel .in{transform:scale(1.16)}
+.tile.sel .disc{opacity:.6}
+.tile.pop .in{transform:scale(0); opacity:0}
+.tile.harvest .disc{opacity:1; background:radial-gradient(circle,#fff6c9,var(--gold)); box-shadow:0 0 0 3px var(--gold),0 0 14px 2px var(--gold); animation:glow 1.2s ease-in-out infinite alternate}
+.tile.harvest .in::after{content:"✨"; position:absolute; right:6%; top:2%; font-size:.4em}
+@keyframes glow{to{box-shadow:0 0 0 3px var(--gold),0 0 22px 7px var(--gold)}}
+.beam{position:absolute; background:var(--gold); opacity:.75; border-radius:10px; pointer-events:none; animation:beam .4s forwards}
+@keyframes beam{to{opacity:0}}
+#line{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+#toast{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--ink); color:var(--bg); padding:8px 18px; border-radius:999px; font-weight:700; pointer-events:none; opacity:0; transition:opacity .25s}
+#toast.on{opacity:1}
+
+/* Modal */
+#modal{position:fixed; inset:0; background:var(--veil); display:grid; place-items:center; padding:16px; z-index:20}
+.sheet{width:100%; max-width:420px; max-height:100%; overflow-y:auto; background:var(--card); border-radius:24px; padding:22px 20px 18px; box-shadow:0 16px 40px var(--shade)}
+.sheet h2{font-weight:800; font-size:2rem; line-height:1; margin:0 0 4px}
+.sheet .sub{color:var(--muted); margin:0 0 12px}
+.goals{list-style:none; padding:0; margin:12px 0; display:grid; gap:6px}
+.goals li{display:flex; align-items:center; gap:10px; background:var(--slot); border-radius:12px; padding:6px 10px}
+.goals b{font-weight:800; font-size:1.4rem; width:1.2em; text-align:center; flex:none}
+.tip{background:var(--bg2); border-radius:12px; padding:10px 12px; margin:0 0 14px}
+.stack{display:grid; gap:8px; margin-top:16px}
+.bigfruit{font-size:3rem; line-height:1; margin-bottom:6px}
+.greek{font-family:'Noto Serif',Georgia,'Times New Roman',serif; font-size:1.9rem; line-height:1.1; margin:10px 0 0}
+.say{color:var(--muted); margin:0 0 8px}
+.say i{font-family:'Lora',Georgia,serif}
+.def{margin:0 0 14px; font-size:1.05rem}
+blockquote{margin:0; padding:14px 0 0; border-top:2px solid var(--line); font-family:'Lora',Georgia,'Times New Roman',serif; font-size:1.2rem; line-height:1.5}
+cite{display:block; font-style:normal; font-family:'Baloo 2','Trebuchet MS',sans-serif; font-weight:700; color:var(--leaf); margin-top:8px}
+.basket{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 14px}
+.basket div{background:var(--slot); border-radius:12px; padding:8px 2px; text-align:center; font-size:.85rem; line-height:1.15}
+.basket span{display:block; font-size:1.6rem}
+.note{color:var(--muted); font-size:.9rem; margin:10px 0 0}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important}
+  .tile,.tile .in,.chip{transition-duration:.01s !important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="home" class="screen">
+    <div class="topline">
+      <button class="iconbtn" data-sound aria-label="Turn sound off">🔊</button>
+    </div>
+    <h1>Fruit of the Spirit</h1>
+    <p class="lede">Chain matching fruit to light up each letter. Nine levels from Galatians 5:22-23.</p>
+    <ol class="levels" id="levels"></ol>
+    <div class="homefoot">
+      <button class="btn harvest" id="finalBtn" hidden>See the whole harvest</button>
+      <button class="textbtn" id="resetBtn">Reset progress</button>
+      <p class="fine">Scripture quotations are from the Holy Bible, New International Version (NIV). Progress is saved on this device.</p>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="bar">
+      <button class="iconbtn" id="backBtn" aria-label="Back to levels">←</button>
+      <div class="ttl" id="ttl"></div>
+      <button class="iconbtn" id="goalsBtn" aria-label="Show goals">?</button>
+      <button class="iconbtn" data-sound aria-label="Turn sound off">🔊</button>
+    </div>
+    <div class="prog" id="prog" hidden></div>
+    <div class="word" id="word"></div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="boardwrap" id="wrap">
+      <div id="board"><svg id="line"><polyline fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div id="toast"></div>
+    </div>
+  </section>
+
+  <div id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const COLS = 6, ROWS = 7, KEY = 'fots.v1';
+
+const FRUITS = {
+  strawberry:{e:'🍓', one:'strawberry', many:'strawberries', c:'#e0425f'},
+  apple:{e:'🍎', one:'apple', many:'apples', c:'#d9392f'},
+  cherry:{e:'🍒', one:'cherry', many:'cherries', c:'#b8203c'},
+  orange:{e:'🍊', one:'orange', many:'oranges', c:'#f08a1c'},
+  banana:{e:'🍌', one:'banana', many:'bananas', c:'#e9c21c'},
+  lemon:{e:'🍋', one:'lemon', many:'lemons', c:'#e9d21c'},
+  grape:{e:'🍇', one:'grape', many:'grapes', c:'#8452b0'},
+  pear:{e:'🍐', one:'pear', many:'pears', c:'#9bbf3b'},
+  kiwi:{e:'🥝', one:'kiwi', many:'kiwis', c:'#6f9a35'},
+  peach:{e:'🍑', one:'peach', many:'peaches', c:'#f58f7c'}
+};
+
+/* Goal shorthand: ['c',fruit,n] collect, ['ch',len,n] chains, ['any',n], ['h',n] harvest fruits, ['lf',n] leafy tiles */
+const LEVELS = [
+  { title:'Love', icon:'🍓', fruits:['strawberry','orange','banana','grape','pear'],
+    tip:'Drag your finger through 3 or more matching fruit that touch. Diagonals count. There is no timer, so take your time.',
+    stages:[{letters:'LOVE', goals:[['c','strawberry',25],['c','orange',25],['ch',5,4],['any',120]]}],
+    card:{greek:'ἀγάπη', tr:'agape', say:'ah-GAH-pay', def:'Self-giving love that chooses the good of another person.',
+      verse:'We love because he first loved us.', ref:'1 John 4:19'} },
+  { title:'Joy', icon:'🍋', fruits:['apple','lemon','grape','orange','kiwi'],
+    tip:'New: chain 6 or more and a glowing Harvest Fruit appears. Use it in a chain to clear its whole row and column.',
+    stages:[{letters:'JOY', goals:[['c','lemon',30],['ch',6,3],['h',3]]}],
+    card:{greek:'χαρά', tr:'chara', say:'khah-RAH', def:'Deep gladness and delight.',
+      verse:'I have told you this so that my joy may be in you and that your joy may be complete.', ref:'John 15:11'} },
+  { title:'Peace', icon:'🍐', fruits:['cherry','banana','grape','pear','peach'],
+    tip:'New: leafy tiles. Make a chain across them to clear the leaves.',
+    stages:[{letters:'PEACE', goals:[['c','pear',30],['c','grape',30],['lf',12],['ch',6,4],['any',160]]}],
+    card:{greek:'εἰρήνη', tr:'eirene', say:'ay-RAY-nay', def:'Wholeness and harmony. It is the Greek partner to the Hebrew word shalom.',
+      verse:'Peace I leave with you; my peace I give you. I do not give to you as the world gives. Do not let your hearts be troubled and do not be afraid.', ref:'John 14:27'} },
+  { title:'Patience', icon:'🍊', fruits:['apple','lemon','grape','orange','kiwi'],
+    stages:[
+      {letters:'PATI', goals:[['c','orange',35],['ch',6,5],['lf',14],['h',4]]},
+      {letters:'ENCE', goals:[['c','apple',35],['any',180],['ch',7,3],['lf',14]]}],
+    card:{greek:'μακροθυμία', tr:'makrothymia', say:'mak-roth-oo-MEE-ah', def:'Being “long-tempered.” Staying slow to anger with people.',
+      verse:'Be completely humble and gentle; be patient, bearing with one another in love.', ref:'Ephesians 4:2'} },
+  { title:'Kindness', icon:'🥝', fruits:['strawberry','banana','grape','kiwi','peach'],
+    stages:[
+      {letters:'KIND', goals:[['c','kiwi',40],['h',5],['lf',16],['ch',7,4]]},
+      {letters:'NESS', goals:[['c','banana',40],['any',200],['ch',8,2],['h',5]]}],
+    card:{greek:'χρηστότης', tr:'chrestotes', say:'khray-STOT-ace', def:'Goodness that shows up in helpful action.',
+      verse:'Be kind and compassionate to one another, forgiving each other, just as in Christ God forgave you.', ref:'Ephesians 4:32'} },
+  { title:'Goodness', icon:'🍇', fruits:['cherry','lemon','grape','orange','pear'],
+    stages:[
+      {letters:'GOOD', goals:[['c','grape',40],['c','orange',40],['ch',7,4],['lf',16]]},
+      {letters:'NESS', goals:[['h',6],['c','cherry',45],['any',220],['ch',8,3]]}],
+    card:{greek:'ἀγαθωσύνη', tr:'agathosyne', say:'ag-ath-o-SOO-nay', def:'An upright heart that shows itself in generous living.',
+      verse:'(for the fruit of the light consists in all goodness, righteousness and truth)', ref:'Ephesians 5:9'} },
+  { title:'Faithfulness', icon:'🍎', fruits:['apple','banana','grape','kiwi','peach'],
+    stages:[
+      {letters:'FAITH', goals:[['c','apple',45],['ch',7,5],['lf',18],['h',5],['any',200]]},
+      {letters:'FUL', goals:[['c','banana',45],['ch',8,3],['lf',18]]},
+      {letters:'NESS', goals:[['h',6],['c','peach',45],['ch',9,2],['any',240]]}],
+    card:{greek:'πίστις', tr:'pistis', say:'PIS-tis', def:'Being trustworthy and reliable. The same word is often translated “faith.”',
+      verse:'His master replied, ‘Well done, good and faithful servant! You have been faithful with a few things; I will put you in charge of many things. Come and share your master’s happiness!’', ref:'Matthew 25:21'} },
+  { title:'Gentleness', icon:'🍑', fruits:['strawberry','lemon','grape','orange','pear'],
+    stages:[
+      {letters:'GENTLE', goals:[['c','strawberry',45],['c','lemon',45],['lf',18],['ch',8,3],['h',6],['any',240]]},
+      {letters:'NESS', goals:[['c','pear',50],['ch',9,2],['lf',20],['h',7]]}],
+    card:{greek:'πραΰτης', tr:'prautes', say:'prah-OO-tace', def:'Humble strength that stays under control.',
+      verse:'Therefore, as God’s chosen people, holy and dearly loved, clothe yourselves with compassion, kindness, humility, gentleness and patience.', ref:'Colossians 3:12'} },
+  { title:'Self-Control', icon:'🍒', fruits:['cherry','banana','grape','kiwi','orange'],
+    stages:[
+      {letters:'SELF', goals:[['c','cherry',50],['ch',8,4],['lf',20],['h',6]]},
+      {letters:'CON', goals:[['c','kiwi',50],['any',260],['ch',9,3]]},
+      {letters:'TROL', goals:[['lf',22],['h',8],['c','grape',55],['ch',10,2]]}],
+    card:{greek:'ἐγκράτεια', tr:'enkrateia', say:'eng-KRAT-i-ah', def:'Mastery over your own desires.',
+      verse:'For this very reason, make every effort to add to your faith goodness; and to goodness, knowledge; and to knowledge, self-control; and to self-control, perseverance; and to perseverance, godliness;', ref:'2 Peter 1:5-6'} }
+];
+const FINAL_VERSE = 'But the fruit of the Spirit is love, joy, peace, forbearance, kindness, goodness, faithfulness, gentleness and self-control. Against such things there is no law.';
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const rnd = n => Math.floor(Math.random() * n);
+const shuffleArr = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- saved progress ---------- */
+let save = { done: [], stage: {}, muted: false };
+try { const raw = localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw); if (s && typeof s === 'object') save = { done: Array.isArray(s.done) ? s.done : [], stage: s.stage || {}, muted: !!s.muted }; } } catch (e) {}
+const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+
+/* Account-saved progress: a private document for the signed-in viewer. Browser storage stays as the fallback. */
+let cloudRef = null, cloudReady = false, cloudBusy = false, cloudDirty = false, cloudLoading = false;
+const snapshotSave = () => {
+  const stage = {};
+  LEVELS.forEach((_, i) => { const s = Number(save.stage[i]) || 0; if (s > 0) stage[i] = s; });
+  return { done: LEVELS.map((_, i) => !!save.done[i]), stage, muted: !!save.muted };
+};
+function cloudPush() {
+  if (!cloudRef) return;
+  if (!cloudReady) { cloudLoad(); return; }
+  if (cloudBusy) { cloudDirty = true; return; }
+  cloudBusy = true; cloudDirty = false;
+  cloudRef.set(snapshotSave()).catch(() => {}).then(() => { cloudBusy = false; if (cloudDirty) cloudPush(); });
+}
+function cloudLoad() {
+  if (!cloudRef || cloudReady || cloudLoading) return;
+  cloudLoading = true;
+  cloudRef.get().then(snap => {
+    cloudLoading = false;
+    const d = snap.exists ? snap.data() : null;
+    if (!d && snap.metadata && snap.metadata.fromCache) return;
+    if (d) {
+      const dd = Array.isArray(d.done) ? d.done : [], ds = d.stage && typeof d.stage === 'object' ? d.stage : {};
+      LEVELS.forEach((_, i) => {
+        if (dd[i]) save.done[i] = true;
+        const s = Math.max(Number(save.stage[i]) || 0, Number(ds[i]) || 0);
+        if (s > 0) save.stage[i] = s;
+      });
+      save.muted = !!d.muted;
+      saveLocal(); syncSound();
+      if (!homeEl.hidden) renderHome();
+    }
+    cloudReady = true;
+    const mine = snapshotSave();
+    const hasProgress = mine.done.some(Boolean) || Object.keys(mine.stage).length > 0;
+    const same = d && JSON.stringify(mine) === JSON.stringify({ done: LEVELS.map((_, i) => !!(Array.isArray(d.done) && d.done[i])), stage: (() => { const o = {}; LEVELS.forEach((_, i) => { const s = Number(d.stage && d.stage[i]) || 0; if (s > 0) o[i] = s; }); return o; })(), muted: !!d.muted });
+    if (hasProgress && !same) cloudPush();
+  }).catch(() => { cloudLoading = false; });
+}
+const persist = () => { saveLocal(); cloudPush(); };
+function bootCloud(tries) {
+  const c = window.claude;
+  if (!c || typeof c.use !== 'function') { if (tries > 0) setTimeout(() => bootCloud(tries - 1), 1500); return; }
+  Promise.all([c.use('db'), c.use('user')]).then(([db, user]) => {
+    if (!db || !user) return;
+    return Promise.resolve(user.id()).then(id => {
+      if (!id) return;
+      cloudRef = db.doc('data/users/' + id + '/progress');
+      cloudLoad();
+    });
+  }).catch(() => {});
+}
+
+/* ---------- sound ---------- */
+let ac = null;
+function audio() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+  if (ac && ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function tone(freq, dur, type, vol, when, slideTo) {
+  if (save.muted) return;
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + (when || 0);
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.14, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination);
+  o.start(t); o.stop(t + dur + 0.03);
+}
+const SCALE = [0, 2, 4, 7, 9];
+const note = i => { i = Math.min(i, 14); return 392 * Math.pow(2, (SCALE[i % 5] + 12 * Math.floor(i / 5)) / 12); };
+const sfx = {
+  pick: i => tone(note(i), 0.16, 'triangle', 0.15),
+  collect: n => { tone(note(Math.min(n, 9)), 0.1, 'sine', 0.14); tone(note(Math.min(n, 9) + 2), 0.16, 'sine', 0.12, 0.07); },
+  blast: () => { tone(1100, 0.45, 'sawtooth', 0.07, 0, 140); tone(660, 0.3, 'triangle', 0.1, 0.05, 990); },
+  letter: () => { tone(784, 0.16, 'triangle', 0.16, 0.12); tone(1175, 0.3, 'triangle', 0.16, 0.26); },
+  stage: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.15, 0.3 + i * 0.11)),
+  level: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i === 6 ? 0.6 : 0.2, 'triangle', 0.16, 0.3 + i * 0.12)),
+  shuffle: () => { tone(330, 0.12, 'sine', 0.12); tone(262, 0.16, 'sine', 0.12, 0.1); },
+  tap: () => tone(520, 0.07, 'sine', 0.08)
+};
+function syncSound() {
+  document.querySelectorAll('[data-sound]').forEach(b => {
+    b.textContent = save.muted ? '🔇' : '🔊';
+    b.setAttribute('aria-label', save.muted ? 'Turn sound on' : 'Turn sound off');
+  });
+}
+document.querySelectorAll('[data-sound]').forEach(b => b.addEventListener('click', () => {
+  save.muted = !save.muted; persist(); syncSound(); sfx.tap();
+}));
+
+/* ---------- goals ---------- */
+function parseGoal(a) {
+  if (a[0] === 'c') return { kind: 'c', fruit: a[1], need: a[2], have: 0 };
+  if (a[0] === 'ch') return { kind: 'ch', len: a[1], need: a[2], have: 0 };
+  return { kind: a[0], need: a[1], have: 0 };
+}
+function goalText(g) {
+  if (g.kind === 'c') return 'Collect ' + g.need + ' ' + FRUITS[g.fruit].many;
+  if (g.kind === 'ch') return g.need === 1 ? 'Make a chain of ' + g.len + ' or more' : 'Make ' + g.need + ' chains of ' + g.len + ' or more';
+  if (g.kind === 'any') return 'Collect ' + g.need + ' fruit of any kind';
+  if (g.kind === 'h') return g.need === 1 ? 'Use 1 Harvest Fruit' : 'Use ' + g.need + ' Harvest Fruits';
+  return 'Clear ' + g.need + ' leafy tiles';
+}
+function goalMini(g) {
+  const left = g.need - g.have;
+  if (g.kind === 'c') return FRUITS[g.fruit].e + ' ' + left;
+  if (g.kind === 'ch') return g.len + '+ ×' + left;
+  if (g.kind === 'any') return '🧺 ' + left;
+  if (g.kind === 'h') return '✨ ' + left;
+  return '🍃 ' + left;
+}
+
+/* ---------- screens ---------- */
+const homeEl = $('#home'), gameEl = $('#game'), modalEl = $('#modal'), sheetEl = $('#sheet');
+const boardEl = $('#board'), wrapEl = $('#wrap'), lineSvg = $('#line'), poly = lineSvg.querySelector('polyline');
+const wordEl = $('#word'), progEl = $('#prog'), hintEl = $('#hint'), toastEl = $('#toast');
+let G = null, cs = 56;
+const slots = [];
+for (let r = 0; r < ROWS; r++) { slots.push([]); for (let c = 0; c < COLS; c++) { const s = el('div', 'slot'); boardEl.insertBefore(s, lineSvg); slots[r].push(s); } }
+
+function openModal(build) { sheetEl.textContent = ''; build(sheetEl); modalEl.hidden = false; sheetEl.scrollTop = 0; }
+function closeModal() { modalEl.hidden = true; }
+function mkBtn(text, cls, fn) { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.addEventListener('click', () => { audio(); sfx.tap(); fn(); }); return b; }
+
+function renderHome() {
+  const list = $('#levels'); list.textContent = '';
+  LEVELS.forEach((lv, i) => {
+    const li = el('li');
+    const done = !!save.done[i];
+    const locked = i > 0 && !save.done[i - 1] && !done;
+    const b = el('button', 'lv' + (done ? ' done' : ''));
+    b.disabled = locked;
+    b.append(el('span', 'ic', locked ? '🔒' : lv.icon));
+    const grow = el('span', 'grow');
+    grow.append(el('span', 'nm', lv.title));
+    const s = save.stage[i] || 0;
+    let st = done ? 'Finished. Tap to play again.' : locked ? 'Finish ' + LEVELS[i - 1].title + ' first' : s > 0 ? 'Stage ' + (s + 1) + ' of ' + lv.stages.length : lv.stages.length > 1 ? lv.stages.length + ' stages' : 'Ready to play';
+    grow.append(el('span', 'st', st));
+    b.append(grow);
+    b.addEventListener('click', () => { audio(); sfx.tap(); startLevel(i); });
+    if (done) {
+      const row = el('div', 'row');
+      const cb = el('button', 'cardbtn', 'Read card');
+      cb.addEventListener('click', () => { audio(); sfx.tap(); showCard(i, false); });
+      row.append(b, cb); li.append(row);
+    } else li.append(b);
+    list.append(li);
+  });
+  $('#finalBtn').hidden = !LEVELS.every((_, i) => save.done[i]);
+}
+function goHome() {
+  G = null; clearTiles(); closeModal();
+  gameEl.hidden = true; homeEl.hidden = false; renderHome();
+}
+$('#backBtn').addEventListener('click', () => { sfx.tap(); goHome(); });
+$('#goalsBtn').addEventListener('click', () => { if (G) { sfx.tap(); showIntro(false); } });
+$('#finalBtn').addEventListener('click', () => { audio(); sfx.tap(); showFinal(); });
+let resetArmed = 0;
+$('#resetBtn').addEventListener('click', e => {
+  if (Date.now() - resetArmed < 4000) {
+    save.done = []; save.stage = {}; persist(); resetArmed = 0; e.target.textContent = 'Reset progress'; renderHome();
+  } else { resetArmed = Date.now(); e.target.textContent = 'Tap again to erase all progress'; setTimeout(() => { if (resetArmed) { resetArmed = 0; e.target.textContent = 'Reset progress'; } }, 4000); }
+});
+
+/* ---------- board ---------- */
+function layout() {
+  if (gameEl.hidden) return;
+  const b = wrapEl.getBoundingClientRect();
+  cs = Math.max(34, Math.floor(Math.min((b.width - 6) / COLS, (b.height - 6) / ROWS, 78)));
+  boardEl.style.setProperty('--cs', cs + 'px');
+  boardEl.style.width = cs * COLS + 'px'; boardEl.style.height = cs * ROWS + 'px';
+  boardEl.style.fontSize = Math.round(cs * 0.56) + 'px';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) slots[r][c].style.transform = 'translate(' + c * cs + 'px,' + r * cs + 'px)';
+  if (G) for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const t = G.grid[r] && G.grid[r][c]; if (t) place(t, r, c, true); }
+  drawLine();
+}
+window.addEventListener('resize', layout);
+function place(t, r, c, instant) {
+  if (instant) { t.el.style.transition = 'none'; }
+  t.el.style.transform = 'translate(' + c * cs + 'px,' + r * cs + 'px)';
+  if (instant) { void t.el.offsetWidth; t.el.style.transition = ''; }
+}
+function makeTile(type, harvest) {
+  const f = FRUITS[type];
+  const t = { type, harvest: !!harvest, el: el('div', 'tile' + (harvest ? ' harvest' : '')) };
+  const inn = el('div', 'in'), d = el('span', 'disc');
+  d.style.setProperty('--fc', f.c);
+  inn.append(d, el('span', 'em', f.e));
+  t.el.append(inn);
+  boardEl.insertBefore(t.el, lineSvg);
+  return t;
+}
+function clearTiles() { boardEl.querySelectorAll('.tile,.beam').forEach(n => n.remove()); slots.forEach(row => row.forEach(s => s.classList.remove('leaf'))); poly.setAttribute('points', ''); }
+const randType = () => { const f = LEVELS[G.li].fruits; return f[rnd(f.length)]; };
+function newBoard() {
+  clearTiles();
+  G.grid = []; G.leaf = [];
+  for (let r = 0; r < ROWS; r++) { G.grid.push([]); G.leaf.push([]); for (let c = 0; c < COLS; c++) { G.grid[r].push(null); G.leaf[r].push(false); } }
+  let tries = 0;
+  do {
+    boardEl.querySelectorAll('.tile').forEach(n => n.remove());
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const t = makeTile(randType()); G.grid[r][c] = t; place(t, r, c, true); }
+  } while (!hasMoves() && ++tries < 30);
+}
+function hasMoves() {
+  const seen = new Set();
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const k = r * COLS + c; if (seen.has(k) || !G.grid[r][c]) continue;
+    const type = G.grid[r][c].type, stack = [[r, c]]; seen.add(k); let n = 0;
+    while (stack.length) {
+      const [y, x] = stack.pop(); n++;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const yy = y + dy, xx = x + dx; if (yy < 0 || xx < 0 || yy >= ROWS || xx >= COLS) continue;
+        const kk = yy * COLS + xx; if (seen.has(kk) || !G.grid[yy][xx] || G.grid[yy][xx].type !== type) continue;
+        seen.add(kk); stack.push([yy, xx]);
+      }
+    }
+    if (n >= 3) return true;
+  }
+  return false;
+}
+function reshuffle() {
+  const tiles = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) tiles.push(G.grid[r][c]);
+  let tries = 0;
+  do {
+    shuffleArr(tiles);
+    if (tries > 20) tiles.forEach(t => { if (!t.harvest) { t.type = randType(); t.el.querySelector('.em').textContent = FRUITS[t.type].e; t.el.querySelector('.disc').style.setProperty('--fc', FRUITS[t.type].c); } });
+    let i = 0; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) G.grid[r][c] = tiles[i++];
+  } while (!hasMoves() && ++tries < 60);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) place(G.grid[r][c], r, c);
+  sfx.shuffle(); toast('No chains left. Shuffling!');
+}
+let toastTimer = 0;
+function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 1500); }
+function placeLeaves(n) {
+  const open = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!G.leaf[r][c]) open.push([r, c]);
+  shuffleArr(open).slice(0, n).forEach(([r, c]) => { G.leaf[r][c] = true; slots[r][c].classList.add('leaf'); });
+}
+
+/* ---------- level flow ---------- */
+function startLevel(li) {
+  const lv = LEVELS[li];
+  G = { li, si: 0, grid: [], leaf: [], goals: [], chain: [], drag: false, busy: false, focus: 0 };
+  homeEl.hidden = true; gameEl.hidden = false; closeModal();
+  $('#ttl').textContent = lv.title;
+  layout(); newBoard();
+  let si = save.done[li] ? 0 : (save.stage[li] || 0);
+  if (si >= lv.stages.length) si = 0;
+  startStage(si);
+}
+function startStage(si) {
+  const lv = LEVELS[G.li], st = lv.stages[si];
+  G.si = si; G.busy = false; G.chain = [];
+  G.goals = st.goals.map(parseGoal);
+  G.goals.forEach(g => { if (g.kind === 'lf') placeLeaves(g.need); });
+  G.focus = 0;
+  renderWord(); showFocusHint(); showIntro(true);
+}
+function renderWord() {
+  const lv = LEVELS[G.li], st = lv.stages[G.si];
+  progEl.textContent = ''; progEl.hidden = lv.stages.length < 2;
+  if (lv.stages.length > 1) lv.stages.forEach((s, i) => progEl.append(el('span', i < G.si ? 'done' : i === G.si ? 'now' : '', s.letters)));
+  wordEl.textContent = '';
+  G.goals.forEach((g, i) => {
+    const b = el('button', 'chip');
+    b.append(el('span', 'ch', st.letters[i]), el('span', 'mini', ''));
+    b.addEventListener('click', () => { G.focus = i; sfx.tap(); updateChips(); showFocusHint(); });
+    wordEl.append(b);
+  });
+  updateChips();
+}
+function updateChips(newly) {
+  const st = LEVELS[G.li].stages[G.si];
+  [...wordEl.children].forEach((b, i) => {
+    const g = G.goals[i], done = g.have >= g.need;
+    b.classList.toggle('done', done);
+    b.classList.toggle('focus', i === G.focus && !done);
+    b.querySelector('.mini').textContent = done ? '✓' : goalMini(g);
+    b.setAttribute('aria-label', st.letters[i] + ': ' + goalText(g) + ', ' + g.have + ' of ' + g.need);
+    if (newly && newly.includes(i)) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  });
+}
+function showFocusHint() {
+  if (!G) return;
+  let g = G.goals[G.focus];
+  if (!g || g.have >= g.need) { const i = G.goals.findIndex(x => x.have < x.need); if (i < 0) { hintEl.textContent = 'All letters lit!'; return; } G.focus = i; g = G.goals[i]; updateChips(); }
+  hintEl.textContent = LEVELS[G.li].stages[G.si].letters[G.focus] + ': ' + goalText(g) + ' (' + g.have + ' of ' + g.need + ')';
+}
+function showIntro(first) {
+  const lv = LEVELS[G.li], st = lv.stages[G.si];
+  openModal(sh => {
+    sh.append(el('h2', '', lv.stages.length > 1 ? st.letters : lv.title));
+    sh.append(el('p', 'sub', lv.stages.length > 1 ? lv.title + ', stage ' + (G.si + 1) + ' of ' + lv.stages.length : 'One goal for each letter'));
+    const ul = el('ul', 'goals');
+    G.goals.forEach((g, i) => { const li = el('li'); li.append(el('b', '', st.letters[i]), el('span', '', goalText(g) + (g.have >= g.need ? ' ✓' : g.have ? ' (' + g.have + ' of ' + g.need + ')' : ''))); ul.append(li); });
+    sh.append(ul);
+    if (lv.tip && G.si === 0) sh.append(el('p', 'tip', lv.tip));
+    sh.append(mkBtn(first ? 'Start' : 'Keep playing', '', closeModal));
+  });
+}
+function stageDone() {
+  const lv = LEVELS[G.li];
+  if (G.si + 1 < lv.stages.length) {
+    sfx.stage();
+    save.stage[G.li] = G.si + 1; persist();
+    startStage(G.si + 1);
+  } else {
+    sfx.level();
+    save.done[G.li] = true; save.stage[G.li] = 0; persist();
+    showCard(G.li, true);
+  }
+}
+function showCard(li, fromGame) {
+  const lv = LEVELS[li], k = lv.card;
+  openModal(sh => {
+    sh.append(el('div', 'bigfruit', lv.icon));
+    sh.append(el('h2', '', lv.title));
+    if (fromGame) sh.append(el('p', 'sub', 'Level complete!'));
+    sh.append(el('p', 'greek', k.greek));
+    const say = el('p', 'say'); say.append(el('i', '', k.tr), document.createTextNode(' (say it: ' + k.say + ')')); sh.append(say);
+    sh.append(el('p', 'def', k.def));
+    const bq = el('blockquote', '', k.verse); bq.append(el('cite', '', k.ref + ' (NIV)')); sh.append(bq);
+    const stack = el('div', 'stack');
+    if (fromGame && li + 1 < LEVELS.length) stack.append(mkBtn('Next level: ' + LEVELS[li + 1].title, '', () => startLevel(li + 1)));
+    if (fromGame && li + 1 === LEVELS.length) stack.append(mkBtn('See the whole harvest', 'harvest', showFinal));
+    stack.append(mkBtn('Back to levels', 'quiet', goHome));
+    sh.append(stack);
+  });
+}
+function showFinal() {
+  openModal(sh => {
+    sh.append(el('h2', '', 'The whole harvest'));
+    sh.append(el('p', 'sub', 'You finished all nine. One fruit, grown by the Spirit.'));
+    const bk = el('div', 'basket');
+    LEVELS.forEach(lv => { const d = el('div'); d.append(el('span', '', lv.icon), document.createTextNode(lv.title)); bk.append(d); });
+    sh.append(bk);
+    const bq = el('blockquote', '', FINAL_VERSE); bq.append(el('cite', '', 'Galatians 5:22-23 (NIV)')); sh.append(bq);
+    sh.append(el('p', 'note', 'The NIV says “forbearance” here. It is the same Greek word as patience.'));
+    const stack = el('div', 'stack'); stack.append(mkBtn('Back to levels', '', goHome)); sh.append(stack);
+  });
+}
+
+/* ---------- chain input ---------- */
+function cellAt(x, y, strict) {
+  const b = boardEl.getBoundingClientRect(), px = x - b.left, py = y - b.top;
+  const c = Math.floor(px / cs), r = Math.floor(py / cs);
+  if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return null;
+  if (strict) { const dx = px - (c + 0.5) * cs, dy = py - (r + 0.5) * cs; if (dx * dx + dy * dy > cs * cs * 0.17) return null; }
+  return { r, c };
+}
+function drawLine() {
+  if (!G || !G.chain.length) { poly.setAttribute('points', ''); return; }
+  const t = G.grid[G.chain[0].r][G.chain[0].c];
+  poly.setAttribute('stroke', FRUITS[t.type].c);
+  poly.setAttribute('stroke-width', Math.round(cs * 0.17));
+  poly.setAttribute('stroke-opacity', '0.75');
+  poly.setAttribute('points', G.chain.map(p => ((p.c + 0.5) * cs) + ',' + ((p.r + 0.5) * cs)).join(' '));
+}
+function chainHint() {
+  const n = G.chain.length;
+  hintEl.textContent = n < 3 ? 'Keep going. Chains need 3 or more.' : n >= 6 ? 'Chain of ' + n + '. Harvest Fruit!' : 'Chain of ' + n;
+}
+function clearSel() { boardEl.querySelectorAll('.tile.sel').forEach(n => n.classList.remove('sel')); }
+boardEl.addEventListener('pointerdown', e => {
+  if (!G || G.busy || G.drag) return;
+  const p = cellAt(e.clientX, e.clientY, false); if (!p || !G.grid[p.r][p.c]) return;
+  e.preventDefault(); audio();
+  try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
+  G.drag = true; G.chain = [p];
+  G.grid[p.r][p.c].el.classList.add('sel');
+  sfx.pick(0); drawLine(); chainHint();
+});
+boardEl.addEventListener('pointermove', e => {
+  if (!G || !G.drag) return;
+  const p = cellAt(e.clientX, e.clientY, true); if (!p) return;
+  const ch = G.chain, last = ch[ch.length - 1];
+  if (p.r === last.r && p.c === last.c) return;
+  if (ch.length > 1) {
+    const prev = ch[ch.length - 2];
+    if (prev.r === p.r && prev.c === p.c) { G.grid[last.r][last.c].el.classList.remove('sel'); ch.pop(); sfx.pick(ch.length - 1); drawLine(); chainHint(); return; }
+  }
+  if (Math.abs(p.r - last.r) > 1 || Math.abs(p.c - last.c) > 1) return;
+  if (ch.some(q => q.r === p.r && q.c === p.c)) return;
+  if (G.grid[p.r][p.c].type !== G.grid[last.r][last.c].type) return;
+  ch.push(p); G.grid[p.r][p.c].el.classList.add('sel');
+  sfx.pick(ch.length - 1); drawLine(); chainHint();
+});
+function endDrag(cancel) {
+  if (!G || !G.drag) return;
+  G.drag = false;
+  if (!cancel && G.chain.length >= 3) resolveChain();
+  else { clearSel(); G.chain = []; drawLine(); showFocusHint(); }
+}
+boardEl.addEventListener('pointerup', () => endDrag(false));
+boardEl.addEventListener('pointercancel', () => endDrag(true));
+
+/* ---------- resolve ---------- */
+function resolveChain() {
+  const game = G, ch = G.chain; G.chain = []; G.busy = true;
+  const L = ch.length, last = ch[L - 1], type = G.grid[last.r][last.c].type;
+  const rem = new Map(), fired = new Set(), q = [];
+  const add = (r, c) => { const k = r * COLS + c; if (rem.has(k)) return; rem.set(k, { r, c }); if (G.grid[r][c].harvest) q.push({ r, c }); };
+  ch.forEach(p => add(p.r, p.c));
+  while (q.length) {
+    const p = q.shift(), k = p.r * COLS + p.c; if (fired.has(k)) continue; fired.add(k);
+    for (let c = 0; c < COLS; c++) add(p.r, c);
+    for (let r = 0; r < ROWS; r++) add(r, p.c);
+    const h = el('div', 'beam'), v = el('div', 'beam');
+    h.style.cssText = 'left:0;top:' + (p.r * cs + cs * 0.2) + 'px;width:100%;height:' + cs * 0.6 + 'px';
+    v.style.cssText = 'top:0;left:' + (p.c * cs + cs * 0.2) + 'px;height:100%;width:' + cs * 0.6 + 'px';
+    boardEl.insertBefore(h, lineSvg); boardEl.insertBefore(v, lineSvg);
+    setTimeout(() => { h.remove(); v.remove(); }, 450);
+  }
+  const counts = {}; let total = 0, leaves = 0;
+  rem.forEach(p => {
+    const t = G.grid[p.r][p.c]; counts[t.type] = (counts[t.type] || 0) + 1; total++;
+    if (G.leaf[p.r][p.c]) { G.leaf[p.r][p.c] = false; slots[p.r][p.c].classList.remove('leaf'); leaves++; }
+    t.el.classList.remove('sel'); t.el.classList.add('pop');
+  });
+  drawLine();
+  const newly = [];
+  G.goals.forEach((g, i) => {
+    if (g.have >= g.need) return;
+    let n = 0;
+    if (g.kind === 'c') n = counts[g.fruit] || 0;
+    else if (g.kind === 'any') n = total;
+    else if (g.kind === 'ch') n = L >= g.len ? 1 : 0;
+    else if (g.kind === 'h') n = fired.size;
+    else if (g.kind === 'lf') n = leaves;
+    if (n) { g.have = Math.min(g.need, g.have + n); if (g.have >= g.need) newly.push(i); }
+  });
+  if (fired.size) sfx.blast(); else sfx.collect(L);
+  if (newly.length) sfx.letter();
+  updateChips(newly); showFocusHint();
+
+  setTimeout(() => {
+    if (G !== game) return;
+    rem.forEach(p => { G.grid[p.r][p.c].el.remove(); G.grid[p.r][p.c] = null; });
+    if (L >= 6) { const t = makeTile(type, true); G.grid[last.r][last.c] = t; place(t, last.r, last.c, true); }
+    for (let c = 0; c < COLS; c++) {
+      let w = ROWS - 1;
+      for (let r = ROWS - 1; r >= 0; r--) if (G.grid[r][c]) { const t = G.grid[r][c]; if (r !== w) { G.grid[w][c] = t; G.grid[r][c] = null; place(t, w, c); } w--; }
+      const top = w;
+      for (let r = top; r >= 0; r--) { const t = makeTile(randType()); G.grid[r][c] = t; place(t, r - top - 1, c, true); place(t, r, c); }
+    }
+    setTimeout(() => {
+      if (G !== game) return;
+      if (G.goals.every(g => g.have >= g.need)) { setTimeout(() => { if (G === game) stageDone(); }, 450); return; }
+      if (!hasMoves()) reshuffle();
+      G.busy = false;
+    }, 330);
+  }, 200);
+}
+
+/* ---------- boot ---------- */
+syncSound(); renderHome(); bootCloud(0);
+if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+})();
+</script>
+</body>
+</html>
